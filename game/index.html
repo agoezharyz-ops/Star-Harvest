@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Harvest — a space exploration game</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="map" width="1280" height="800" aria-label="Star Harvest: fly the ship to eight planets and harvest their resources"></canvas>
+
+  <header id="hud" aria-label="Mission status">
+    <div class="brand">
+      <div class="hud-title">STAR<span>HARVEST</span></div>
+      <div class="brand-sub">DEEP-SPACE EXPEDITION</div>
+    </div>
+
+    <div class="hud-card fuel-card">
+      <div class="hud-row"><span class="hud-label">⛽ FUEL</span><span id="fuel-num" class="hud-num">100</span></div>
+      <div class="fuel-bar" aria-hidden="true"><div id="fuel-fill"></div><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="hud-card harvest-card">
+      <div class="hud-row"><span class="hud-label">WORLDS</span><span id="harvest-num" class="hud-num">0 / 8</span></div>
+      <div id="mission-pips" aria-hidden="true"></div>
+    </div>
+
+    <div class="hud-card score-card">
+      <div class="hud-row"><span class="hud-label">CREDITS</span><span id="score-num" class="hud-num gold">0</span></div>
+      <div class="hud-sub"><span id="cargo-num">0t cargo</span></div>
+    </div>
+
+    <div id="chain-card" class="hud-card chain-card">
+      <div class="hud-row"><span class="hud-label">🔥 CHAIN</span><span id="chain-num" class="hud-num">×1.0</span></div>
+      <div class="hud-sub" id="chain-sub">harvest to start a chain</div>
+    </div>
+
+    <div class="hud-card hull-card">
+      <div class="hud-row"><span class="hud-label">HULL</span><span id="hull-num" class="hud-num">100%</span></div>
+      <div class="hull-bar" aria-hidden="true"><div id="hull-fill"></div></div>
+    </div>
+
+    <div class="hud-card time-card">
+      <div class="hud-row"><span class="hud-label">TIME</span><span id="time-num" class="hud-num">0:00</span></div>
+      <div class="hud-sub">mission clock</div>
+    </div>
+
+    <button id="help-btn" type="button" title="How to play (H)" aria-label="How to play">?</button>
+  </header>
+
+  <aside id="log-panel" aria-label="Discovery log">
+    <div class="log-head">
+      <div>
+        <div class="log-title">DISCOVERY LOG</div>
+        <div class="log-sub">Captain's record · live feed</div>
+      </div>
+      <div id="log-count">0 finds</div>
+    </div>
+    <ul id="log-list"></ul>
+    <div id="scan-line">Press SPACE near a planet to scan its value, distance and fuel cost.</div>
+  </aside>
+
+  <section id="target-card" aria-label="Selected target">
+    <div class="target-eyebrow">NAV COMPUTER</div>
+    <div id="target-name">No course plotted</div>
+    <div id="target-meta">Click a glowing world to chart a route.</div>
+    <div id="target-route">Chain harvests before refuelling to multiply credits.</div>
+  </section>
+
+  <div id="banner" class="hidden" role="status"></div>
+  <div id="paused" class="hidden">⏸ PAUSED — press P to resume</div>
+  <div id="hint">Click a planet to fly &middot; WASD / arrows steer &middot; SPACE scan &middot; P pause &middot; H help</div>
+
+  <div id="howto" class="overlay">
+    <div class="panel briefing">
+      <div class="eyebrow">CAPTAIN'S BRIEFING · SECTOR 7G</div>
+      <h1>STAR <span>HARVEST</span></h1>
+      <p class="tagline">Eight worlds. One tank of fuel. Bring home a fortune.</p>
+      <p class="brief">Pilot the harvest ship <b>SS Combine</b> across a living star chart. Every world you strip fills the hold — and every harvest chained before refuelling pays more than the last.</p>
+
+      <h2>HARVEST MANIFEST</h2>
+      <div class="manifest">
+        <div style="--c:#7fe7ff"><b>◆ Kepler-7</b><span>Crystal Caves · 40cr</span></div>
+        <div style="--c:#ff9a3d"><b>⛽ Ember-3</b><span>Fuel +45 · 25cr</span></div>
+        <div style="--c:#5aa8ff"><b>❄ Tidepool</b><span>Water Ice · 35cr</span></div>
+        <div style="--c:#65e58a"><b>✿ Verdania</b><span>Alien Flora · 35cr</span></div>
+        <div style="--c:#ff7a5c"><b>⬢ Rustfall</b><span>Iron Ore · 30cr</span></div>
+        <div style="--c:#ffb347"><b>⛽ Pyre-2</b><span>Fuel +45 · 25cr</span></div>
+        <div style="--c:#c77dff"><b>✦ Nocturne</b><span>Dark Matter · 50cr</span></div>
+        <div style="--c:#ffd93d"><b>✺ Auroria</b><span>Sky Plankton · 45cr</span></div>
+      </div>
+
+      <h2>HOW TO FLY</h2>
+      <div class="controls">
+        <div><kbd>CLICK</kbd><span>Plot a course to a planet</span></div>
+        <div><kbd>WASD</kbd><span>Steer freely with keys or arrows</span></div>
+        <div><kbd>SPACE</kbd><span>Scan value, distance &amp; fuel cost</span></div>
+        <div><kbd>P / H</kbd><span>Pause or reopen this briefing</span></div>
+      </div>
+
+      <div class="rules">
+        <p>🔥 <b>Chain bonus:</b> harvests before refuelling pay ×1, ×1.5, ×2… up to ×3. Refuelling or an asteroid hit breaks the chain.</p>
+        <p>☄ <b>Asteroids</b> cost hull and fuel. <b>Green canisters</b> give +12 fuel. Harvest all <b>8 worlds</b> before the tank runs dry.</p>
+      </div>
+
+      <button id="launch-btn" type="button">🚀 LAUNCH MISSION</button>
+      <div class="panel-foot">Fuel burns as you fly · scans earn +5cr · finish rich, finish intact</div>
+    </div>
+  </div>
+
+  <div id="end" class="overlay hidden">
+    <div class="panel end-panel">
+      <div class="eyebrow" id="end-eyebrow">EXPEDITION REPORT</div>
+      <h1 id="end-title">MISSION COMPLETE</h1>
+      <p id="end-sub" class="tagline"></p>
+      <div id="end-rank">★ ROOKIE HARVESTER</div>
+
+      <div class="end-stats">
+        <div><span class="hud-label">CREDITS</span><span id="end-score" class="hud-num gold">0</span></div>
+        <div><span class="hud-label">WORLDS</span><span id="end-harvest" class="hud-num">0 / 8</span></div>
+        <div><span class="hud-label">CARGO</span><span id="end-cargo" class="hud-num">0t</span></div>
+        <div><span class="hud-label">BEST CHAIN</span><span id="end-chain" class="hud-num">×1.0</span></div>
+        <div><span class="hud-label">ROUTE BONUS</span><span id="end-bonus" class="hud-num">+0</span></div>
+        <div><span class="hud-label">FUEL LEFT</span><span id="end-fuel" class="hud-num">0</span></div>
+        <div><span class="hud-label">HULL</span><span id="end-hull" class="hud-num">100%</span></div>
+        <div><span class="hud-label">TIME</span><span id="end-time" class="hud-num">0:00</span></div>
+      </div>
+
+      <h2>DISCOVERY LOG</h2>
+      <ul id="end-log" class="end-log"></ul>
+      <button id="again-btn" type="button">↻ FLY AGAIN</button>
+      <div class="panel-foot">Press R to relaunch · a braver chain earns a richer report</div>
+    </div>
+  </div>
+
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
